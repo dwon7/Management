@@ -1,0 +1,43 @@
+@HongHaDSS.API_HostAddress = http://localhost:5094
+
+### Đăng nhập Admin
+POST {{HongHaDSS.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Admin@123"
+}
+
+### Chạy Risk Engine cho toàn trường ở học kỳ hiện tại (id=3, thay token sau khi login)
+POST {{HongHaDSS.API_HostAddress}}/api/risk/run
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "semesterId": 3
+}
+
+### Thống kê phân bố mức nguy cơ
+GET {{HongHaDSS.API_HostAddress}}/api/risk/distribution
+Authorization: Bearer {{token}}
+
+### Hồ sơ chi tiết sinh viên id=3 (Lê Văn Cường - nguy cơ cao)
+GET {{HongHaDSS.API_HostAddress}}/api/students/3
+Authorization: Bearer {{token}}
+
+### Sinh đề xuất lộ trình học cho sinh viên id=3
+POST {{HongHaDSS.API_HostAddress}}/api/study-path/generate
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "studentId": 3,
+  "targetSemesterId": 3
+}
+
+### Dashboard tổng hợp
+GET {{HongHaDSS.API_HostAddress}}/api/reports/dashboard
+Authorization: Bearer {{token}}
+
+###

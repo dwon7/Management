@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: honghadss_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: honghadss
+    ports:
+      - "3307:3306"   # 3306 đã bị một MySQL (mysqld) chạy sẵn trên máy chiếm, map ra host:3307
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot123"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.2
+    container_name: honghadss_redis
+    restart: always
+    ports:
+      - "6380:6379"   # 6379 đã bị container library_redis (dự án khác) chiếm, map ra host:6380
+    command: ["redis-server", "--requirepass", "redis123"]
+    volumes:
+      - redis_data:/data
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: honghadss_phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: root123
+    ports:
+      - "8081:80"
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data:
+  redis_data:
