@@ -1,0 +1,54 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+
+actor "Cố vấn học tập" as CV
+boundary "A3 StudentDetail" as A3
+control "AdvisorProvider" as AP
+control "MockDataService" as SVC
+control "RoadmapEngine" as RE
+entity "RoadmapSubmission" as SUB
+entity "Notification" as NTF
+
+CV -> A3 : mở chi tiết SV621001
+activate A3
+A3 -> AP : selectStudent(id)
+activate AP
+AP -> SVC : getStudentDetail(id)
+activate SVC
+SVC -> RE : recommend(transcript, curriculum, riskLevel)
+activate RE
+RE --> SVC : suggestions[]
+deactivate RE
+SVC --> AP : detail + suggestions
+deactivate SVC
+AP --> A3 : render bảng so sánh (Đề xuất SV vs DSS)
+deactivate AP
+
+alt Phê duyệt lộ trình
+  CV -> A3 : "Phê duyệt"
+  A3 -> AP : approveSubmission(id)
+  activate AP
+  AP -> SVC : POST /roadmap/submissions/{id}/approve
+  activate SVC
+  SVC -> SUB : status = approved
+  SVC -> NTF : create "Lộ trình đã được phê duyệt"
+  deactivate SVC
+  AP --> A3 : refresh (mở khóa đăng ký)
+  deactivate AP
+  NTF ->> CV : (đã ghi inbox SV)
+else Từ chối
+  CV -> A3 : "Từ chối" + note
+  A3 -> AP : rejectSubmission(id, note)
+  activate AP
+  AP -> SVC : POST /roadmap/submissions/{id}/reject(note)
+  activate SVC
+  SVC -> SUB : status = rejected, reject_note
+  SVC -> NTF : create "Lộ trình cần điều chỉnh"
+  deactivate SVC
+  AP --> A3 : refresh
+  deactivate AP
+  NTF ->> CV : (đã ghi inbox SV)
+end
+deactivate A3
+@enduml

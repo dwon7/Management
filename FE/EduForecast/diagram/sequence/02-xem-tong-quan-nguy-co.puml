@@ -1,0 +1,34 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+
+actor "Sinh viên" as SV
+boundary "S1 Home" as S1
+control "StudentProvider" as SP
+control "MockDataService" as SVC
+control "RiskEngine" as RE
+entity "Student / Transcript" as DB
+entity "StudentAlert" as AL
+
+SV -> S1 : mở trang chủ
+S1 -> SP : load(studentId)
+activate SP
+SP -> SVC : getStudentSummary(id)
+activate SVC
+SVC -> DB : đọc hồ sơ + bảng điểm
+activate DB
+DB --> SVC : cpa, debtCredits, transcript
+deactivate DB
+SVC -> RE : calculate(cpa, debtCredit, warningCount, failedPrereq, onTrack)
+activate RE
+RE -> RE : xét RED (cpa<1.5 OR debt>15 OR warning>=2)
+RE -> RE : xét YELLOW (cpa<2 OR failedPrereq OR !onTrack)
+RE --> SVC : RiskLevel
+deactivate RE
+SVC -> AL : build alerts[] từ môn F chặn tiên quyết
+SVC --> SP : (StudentModel, alerts[])
+deactivate SVC
+SP --> S1 : notifyListeners()
+deactivate SP
+S1 --> SV : gauge CPA + nhãn mức + Alert Card + banner khóa (nếu RED)
+@enduml

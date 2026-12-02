@@ -1,0 +1,176 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+skinparam classAttributeIconSize 0
+
+package "Enumeration" {
+  enum RiskLevel {
+    RED
+    YELLOW
+    GREEN
+    + label : String
+    + color : String
+  }
+  enum AdvisedStatus {
+    NONE
+    ADVISED
+    APPROVED
+  }
+  enum SubmissionStatus {
+    SUBMITTED
+    APPROVED
+    REJECTED
+  }
+}
+
+package "Student Domain" {
+  class StudentModel {
+    - studentId : String
+    - fullName : String
+    - className : String
+    - major : String
+    - cpa : double
+    - gpaLastSemester : double
+    - debtCredits : int
+    - accumulatedCredits : int
+    - riskLevel : RiskLevel
+    - isRegistrationLocked : bool
+    - advisedStatus : AdvisedStatus
+    - lmsAttendanceRate : double
+    + copyWith(...) : StudentModel
+  }
+  class StudentAlert {
+    - title : String
+    - message : String
+  }
+  class StudentDetailModel {
+    - student : StudentModel
+    - cpaHistory : List<double>
+    - warningCount : int
+    - transcript : List<TranscriptEntry>
+    - submission : RoadmapSubmission
+  }
+  class RiskFactor {
+    - key : String
+    - label : String
+    - score : int
+    - isTrigger : bool
+  }
+}
+
+package "Curriculum & Roadmap Domain" {
+  class CurriculumCourse {
+    - courseId : String
+    - courseName : String
+    - credits : int
+    - frameworkSemester : int
+    - prerequisites : List<String>
+  }
+  class TranscriptEntry {
+    - courseId : String
+    - credits : int
+    - grade : double
+    - semester : int
+    + isFailed() : bool
+  }
+  class CourseSuggestion {
+    - courseId : String
+    - courseName : String
+    - credits : int
+    - priorityLevel : int
+    - reason : String
+  }
+  class SimCourse {
+    - courseId : String
+    - courseName : String
+    - credits : int
+    - isRetake : bool
+    - oldGrade : double
+  }
+  class PrerequisiteNode {
+    - course : CurriculumCourse
+    - status : String
+  }
+  class RoadmapSubmission {
+    - submissionId : String
+    - studentId : String
+    - selectedCourseIds : List<String>
+    - status : SubmissionStatus
+    - rejectNote : String
+    - studentName : String
+    + copyWith(...) : RoadmapSubmission
+  }
+  class CourseDemand {
+    - courseId : String
+    - courseName : String
+    - credits : int
+    - totalDemand : int
+    - byPriority : Map<int,int>
+    - byRisk : Map<String,int>
+    - byClass : Map<String,int>
+  }
+  class RoadmapAggregate {
+    - reportId : String
+    - advisorId : String
+    - classIds : List<String>
+    - termId : String
+    - termName : String
+    - generatedAt : DateTime
+    - totalStudents : int
+    - roadmapStatus : Map<String,int>
+    - riskDistribution : Map<String,int>
+    - totalCreditDemand : int
+    - courseDemand : List<CourseDemand>
+  }
+}
+
+package "Service Domain" {
+  class AdvisorModel {
+    - advisorId : String
+    - fullName : String
+    - email : String
+    - phone : String
+    - classNames : List<String>
+  }
+  class AppointmentModel {
+    - appointmentId : String
+    - studentId : String
+    - advisorId : String
+    - date : DateTime
+    - slot : String
+    - note : String
+  }
+  class NotificationItem {
+    - id : String
+    - userId : String
+    - title : String
+    - body : String
+    - createdAt : DateTime
+    - isRead : bool
+  }
+  class NotificationTemplate {
+    - templateId : String
+    - title : String
+    - content : String
+  }
+  class SendLogEntry {
+    - studentId : String
+    - studentName : String
+    - channels : List<String>
+  }
+  class SendBulkResult {
+    - recipientCount : int
+    - log : List<SendLogEntry>
+  }
+}
+
+StudentModel "1" --> "1" RiskLevel
+StudentModel "1" --> "1" AdvisedStatus
+RoadmapSubmission "1" --> "1" SubmissionStatus
+StudentDetailModel "1" *-- "1" StudentModel
+StudentDetailModel "1" o-- "0..1" RoadmapSubmission
+StudentDetailModel "1" o-- "0..*" TranscriptEntry
+PrerequisiteNode "1" *-- "1" CurriculumCourse
+RoadmapAggregate "1" *-- "0..*" CourseDemand
+SendBulkResult "1" o-- "0..*" SendLogEntry
+@enduml

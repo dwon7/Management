@@ -1,0 +1,64 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+left to right direction
+
+actor "Sinh viên" as SV
+actor "Cố vấn học tập (CVHT)" as CV
+actor "Nhà trường (Admin web)" as AD
+
+rectangle "Hệ thống DSS Dự báo Nguy cơ Học tập & Tư vấn Lộ trình" {
+  usecase "Đăng nhập" as UC_LOGIN
+  usecase "Xem tổng quan nguy cơ (S1)" as UC_S1
+  usecase "Mô phỏng What-if (S2)" as UC_S2
+  usecase "Xem lộ trình gợi ý (S3)" as UC_S3
+  usecase "Gửi lộ trình cho CVHT" as UC_SUBMIT
+  usecase "Gửi lại lộ trình" as UC_RESUBMIT
+  usecase "Đặt lịch hẹn CVHT (S4)" as UC_APPT
+  usecase "Xem thông báo" as UC_NOTI
+  usecase "Xem dashboard lớp (A1)" as UC_A1
+  usecase "Tìm kiếm / lọc sinh viên (A2)" as UC_A2
+  usecase "Xem chi tiết sinh viên (A3)" as UC_A3
+  usecase "Duyệt / Từ chối lộ trình" as UC_APPROVE
+  usecase "Gửi thông báo hàng loạt (A4)" as UC_BULK
+  usecase "Gửi báo cáo tổng hợp (A5)" as UC_REPORT
+  usecase "Gửi lại báo cáo" as UC_REPORT_RESEND
+  usecase "Phân loại nguy cơ học tập" as UC_RISK
+  usecase "Tính toán lộ trình học tập" as UC_ROADMAP
+  usecase "Tính CPA dự kiến" as UC_WHATIF
+  usecase "Tổng hợp nhu cầu môn học" as UC_AGG
+  usecase "Ghi thông báo vào Inbox SV" as UC_INBOX
+  usecase "Nhận báo cáo tổng hợp (web)" as UC_RECV
+}
+
+SV --> UC_LOGIN
+SV --> UC_S1
+SV --> UC_S2
+SV --> UC_S3
+SV --> UC_SUBMIT
+SV --> UC_APPT
+SV --> UC_NOTI
+
+CV --> UC_LOGIN
+CV --> UC_A1
+CV --> UC_A2
+CV --> UC_A3
+CV --> UC_APPROVE
+CV --> UC_BULK
+CV --> UC_REPORT
+
+AD --> UC_RECV
+
+UC_S1 ..> UC_RISK : <<include>>
+UC_S3 ..> UC_ROADMAP : <<include>>
+UC_S2 ..> UC_WHATIF : <<include>>
+UC_A3 ..> UC_ROADMAP : <<include>>
+UC_A3 ..> UC_RISK : <<include>>
+UC_APPROVE ..> UC_INBOX : <<include>>
+UC_BULK ..> UC_INBOX : <<include>>
+UC_REPORT ..> UC_AGG : <<include>>
+UC_REPORT ..> UC_RECV : <<include>>
+
+UC_RESUBMIT --|> UC_SUBMIT
+UC_REPORT_RESEND ..> UC_REPORT : <<extend>>
+@enduml

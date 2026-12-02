@@ -1,0 +1,46 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+
+actor "Sinh viên" as SV
+boundary "S3 Roadmap" as S3
+control "StudentProvider" as SP
+control "MockDataService" as SVC
+control "RoadmapEngine" as RE
+entity "Curriculum / Transcript" as DB
+entity "RoadmapSubmission" as SUB
+
+SV -> S3 : mở S3
+S3 -> SP : load(id)
+activate SP
+SP -> SVC : getRecommendedCourses(id)
+activate SVC
+SVC -> RE : recommend(transcript, curriculum, riskLevel)
+activate RE
+loop Mỗi môn trong curriculum
+  RE -> RE : loại F còn nợ tiên quyết (locked)
+  RE -> RE : gán P1 (chặn môn sau) / P2 (đúng khung) / P3 (cải thiện)
+end
+RE -> RE : khống chế TC theo mức rủi ro (Đỏ 15 / Vàng 18 / Xanh 22)
+RE --> SVC : suggestions[]
+deactivate RE
+SVC --> SP : suggestions[]
+deactivate SVC
+SP --> S3 : render 3 nhóm ưu tiên + cây tiên quyết
+deactivate SP
+loop SV tích chọn / bỏ chọn môn
+  SV -> S3 : tick môn
+  S3 -> SP : toggleCourse(id)
+end
+SV -> S3 : "Gửi CVHT"
+S3 -> SP : submitRoadmap()
+activate SP
+SP -> SVC : POST /roadmap/{id}/submit(course_ids)
+activate SVC
+SVC -> SUB : save(status = submitted)
+SVC --> SP : submission
+deactivate SVC
+SP --> S3 : notifyListeners()
+deactivate SP
+S3 --> SV : SnackBar "Đã gửi lộ trình"
+@enduml

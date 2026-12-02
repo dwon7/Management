@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+
+actor "Người dùng (SV/CVHT)" as U
+boundary "LoginScreen" as L
+control "AuthProvider" as AP
+control "MockDataService" as SVC
+entity "UserAccount" as ACC
+
+U -> L : nhập username / password
+L -> AP : login(username, password)
+activate AP
+AP -> SVC : POST /auth/login
+activate SVC
+SVC -> ACC : tra cứu tài khoản
+alt Sai tài khoản / mật khẩu
+  SVC --> AP : throw Exception
+  AP --> L : error = "Sai tài khoản hoặc mật khẩu"
+  L --> U : hiển thị lỗi
+else Hợp lệ
+  SVC --> AP : (role, userId)
+  AP -> AP : lưu role + userId
+  AP --> L : login = true
+  L --> U : điều hướng: Student/Advisor shell
+end
+deactivate SVC
+deactivate AP
+@enduml
