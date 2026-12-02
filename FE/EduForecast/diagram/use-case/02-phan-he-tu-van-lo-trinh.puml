@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+left to right direction
+
+actor "Sinh viên" as SV
+actor "Cố vấn học tập (CVHT)" as CV
+actor "Nhà trường (Admin web)" as AD
+
+rectangle "Phân hệ Tư vấn Lộ trình & Báo cáo (DSS lõi)" {
+  usecase "Xem lộ trình gợi ý (S3)" as UC_S3
+  usecase "Tích chọn môn" as UC_TICK
+  usecase "Gửi lộ trình cho CVHT" as UC_SUBMIT
+  usecase "Xem chi tiết & so sánh lộ trình (A3)" as UC_A3
+  usecase "Duyệt lộ trình" as UC_APPROVE
+  usecase "Từ chối lộ trình kèm ghi chú" as UC_REJECT
+  usecase "Gửi báo cáo tổng hợp (A5)" as UC_REPORT
+  usecase "Tính toán lộ trình học tập" as UC_ROADMAP
+  usecase "Khống chế tín chỉ theo mức rủi ro" as UC_CAP
+  usecase "Ghi thông báo vào Inbox SV" as UC_INBOX
+  usecase "Tổng hợp nhu cầu môn học" as UC_AGG
+  usecase "Nhận báo cáo tổng hợp (web)" as UC_RECV
+}
+
+SV --> UC_S3
+SV --> UC_SUBMIT
+CV --> UC_A3
+CV --> UC_APPROVE
+CV --> UC_REJECT
+CV --> UC_REPORT
+AD --> UC_RECV
+
+UC_S3 ..> UC_ROADMAP : <<include>>
+UC_S3 ..> UC_CAP : <<include>>
+UC_TICK ..> UC_S3 : <<extend>>
+UC_SUBMIT ..> UC_TICK : <<include>>
+UC_A3 ..> UC_ROADMAP : <<include>>
+UC_APPROVE ..> UC_INBOX : <<include>>
+UC_REJECT ..> UC_INBOX : <<include>>
+UC_REPORT ..> UC_AGG : <<include>>
+UC_REPORT ..> UC_RECV : <<include>>
+@enduml

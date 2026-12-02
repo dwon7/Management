@@ -11,6 +11,7 @@ using HongHaDSS.API.Repositories;
 using HongHaDSS.API.Services;
 using HongHaDSS.API.Services.Academic;
 using HongHaDSS.API.Services.Auth;
+using HongHaDSS.API.Services.Mobile;
 using HongHaDSS.API.Services.Risk;
 using HongHaDSS.API.Services.StudyPath;
 using HongHaDSS.API.Validators;
@@ -71,6 +72,10 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<DbSeeder>();
 builder.Services.AddScoped<RiskScanJob>();
 
+// 4b. App mobile EduForecast (SV <-> CVHT) - xem Services/Mobile, docs FE/EduForecast/docs/api-contracts.md
+builder.Services.AddScoped<IMobileAppService, MobileAppService>();
+builder.Services.AddScoped<MobileDemoSeeder>();
+
 // 5. AutoMapper + FluentValidation
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 builder.Services.AddFluentValidationAutoValidation();
@@ -122,7 +127,8 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 builder.Services.AddCors(o => o.AddPolicy("AllowFE", p =>
-    p.WithOrigins("http://localhost:3000", "http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
+    // Dev-only: cho phép mọi origin để app mobile Flutter (web/debug) gọi được API không cần cấu hình cổng.
+    p.SetIsOriginAllowed(_ => true).AllowAnyHeader().AllowAnyMethod()));
 builder.Services.AddHealthChecks()
     .AddMySql(mysqlConn, name: "mysql")
     .AddRedis(redisConn, name: "redis");
@@ -134,6 +140,9 @@ using (var scope = app.Services.CreateScope())
 {
     var seeder = scope.ServiceProvider.GetRequiredService<DbSeeder>();
     await seeder.SeedAsync();
+
+    var mobileSeeder = scope.ServiceProvider.GetRequiredService<MobileDemoSeeder>();
+    await mobileSeeder.SeedAsync();
 }
 
 app.UseMiddleware<ExceptionMiddleware>();

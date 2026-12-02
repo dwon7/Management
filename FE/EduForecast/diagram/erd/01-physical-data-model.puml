@@ -1,0 +1,140 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+hide circle
+
+entity "advisors" {
+  advisor_id : VARCHAR(20) <<PK>>
+  --
+  full_name : VARCHAR(100)
+  email : VARCHAR(100)
+  phone : VARCHAR(20)
+}
+
+entity "students" {
+  student_id : VARCHAR(20) <<PK>>
+  advisor_id : VARCHAR(20) <<FK>>
+  --
+  full_name : VARCHAR(100)
+  class_name : VARCHAR(50)
+  major : VARCHAR(100)
+  cpa : DECIMAL(3,2)
+  gpa_last_semester : DECIMAL(3,2)
+  debt_credits : INT
+  accumulated_credits : INT
+  risk_level : VARCHAR(10)
+  is_registration_locked : BOOLEAN
+  advised_status : VARCHAR(10)
+  lms_attendance_rate : DECIMAL(5,2)
+}
+
+entity "curriculum_courses" {
+  course_id : VARCHAR(20) <<PK>>
+  --
+  course_name : VARCHAR(150)
+  credits : INT
+  framework_semester : INT
+}
+
+entity "prerequisites" {
+  course_id : VARCHAR(20) <<FK>>
+  prerequisite_course_id : VARCHAR(20) <<FK>>
+  --
+}
+
+entity "transcripts" {
+  transcript_id : INT <<PK>>
+  student_id : VARCHAR(20) <<FK>>
+  course_id : VARCHAR(20) <<FK>>
+  --
+  credits : INT
+  grade : DECIMAL(3,2)
+  semester : INT
+}
+
+entity "roadmap_submissions" {
+  submission_id : VARCHAR(20) <<PK>>
+  student_id : VARCHAR(20) <<FK>>
+  advisor_id : VARCHAR(20) <<FK>>
+  --
+  status : VARCHAR(20)
+  reject_note : VARCHAR(255)
+  submitted_at : DATETIME
+}
+
+entity "submission_courses" {
+  submission_id : VARCHAR(20) <<FK>>
+  course_id : VARCHAR(20) <<FK>>
+  --
+  priority_level : INT
+  credits : INT
+}
+
+entity "appointments" {
+  appointment_id : VARCHAR(20) <<PK>>
+  student_id : VARCHAR(20) <<FK>>
+  advisor_id : VARCHAR(20) <<FK>>
+  --
+  date : DATE
+  slot : VARCHAR(20)
+  note : VARCHAR(255)
+  status : VARCHAR(20)
+}
+
+entity "notifications" {
+  notification_id : VARCHAR(20) <<PK>>
+  --
+  user_id : VARCHAR(20) <<FK>>
+  title : VARCHAR(150)
+  body : TEXT
+  is_read : BOOLEAN
+  created_at : DATETIME
+}
+
+entity "notification_templates" {
+  template_id : VARCHAR(20) <<PK>>
+  --
+  title : VARCHAR(150)
+  content : TEXT
+}
+
+entity "roadmap_reports" {
+  report_id : VARCHAR(30) <<PK>>
+  advisor_id : VARCHAR(20) <<FK>>
+  --
+  term_id : VARCHAR(20)
+  term_name : VARCHAR(100)
+  total_students : INT
+  total_credit_demand : INT
+  generated_at : DATETIME
+  sent_at : DATETIME
+}
+
+entity "report_course_demand" {
+  demand_id : INT <<PK>>
+  report_id : VARCHAR(30) <<FK>>
+  course_id : VARCHAR(20) <<FK>>
+  --
+  total_demand : INT
+  p1_count : INT
+  p2_count : INT
+  p3_count : INT
+  red_count : INT
+  yellow_count : INT
+  green_count : INT
+}
+
+advisors ||--o{ students
+students ||--o{ transcripts
+curriculum_courses ||--o{ transcripts
+curriculum_courses ||--o{ prerequisites
+students ||--o{ roadmap_submissions
+advisors ||--o{ roadmap_submissions
+roadmap_submissions ||--|{ submission_courses
+curriculum_courses ||--o{ submission_courses
+students ||--o{ appointments
+advisors ||--o{ appointments
+advisors ||--o{ roadmap_reports
+roadmap_reports ||--|{ report_course_demand
+curriculum_courses ||--o{ report_course_demand
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+
+actor "Cố vấn học tập" as CV
+boundary "A4 NotificationCenter" as A4
+control "AdvisorProvider" as AP
+control "MockDataService" as SVC
+entity "Notification" as NTF
+participant "Cổng SMS/Email (fake)" as GW
+
+CV -> A4 : chọn đối tượng + kênh + mẫu + nội dung
+A4 -> AP : sendBulkNotification(audience, channels, templateId, content)
+activate AP
+AP -> SVC : POST /notifications/send
+activate SVC
+SVC -> SVC : lọc recipients (RED / NO_ROADMAP)
+loop Mỗi sinh viên thuộc audience
+  SVC -> NTF : tạo notification inbox
+  SVC ->> GW : gửi SMS/Email (fake, bất đồng bộ)
+end
+SVC --> AP : SendBulkResult(recipientCount, log[])
+deactivate SVC
+AP -> SVC : reload students + notifications
+AP --> A4 : result
+deactivate AP
+A4 --> CV : dialog "Đã gửi" + log chi tiết
+@enduml

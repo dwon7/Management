@@ -1,0 +1,92 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+skinparam classAttributeIconSize 0
+
+package "Core Engines" {
+  class RiskEngine {
+    {static} + redCpaThreshold : double = 1.50
+    {static} + greenCpaThreshold : double = 2.00
+    {static} + redDebtThreshold : int = 15
+    {static} + calculate(cpa, debtCredits, warningCount, failedPrerequisite, onTrack) : RiskLevel
+    {static} + fromProjectedCpa(cpa : double) : RiskLevel
+    {static} + warningCountFromHistory(history : List<double>) : int
+    {static} + isOnTrack(passedCredits : int) : bool
+  }
+  class RoadmapEngine {
+    {static} - creditCaps : Map<RiskLevel,int>
+    {static} + recommend(transcript, curriculum, riskLevel) : List<CourseSuggestion>
+    {static} + prerequisiteTree(transcript, curriculum) : List<PrerequisiteNode>
+  }
+  class WhatIfEngine {
+    {static} + simulate(cpa, accumulatedCredits, courses, assumedGrades) : double
+  }
+}
+
+package "Service" {
+  class MockDataService {
+    - students : List<StudentModel>
+    - submissions : List<RoadmapSubmission>
+    - appointments : List<AppointmentModel>
+    - notifications : List<NotificationItem>
+    + login(username, password) : (UserRole, String)
+    + getStudentSummary(id) : (StudentModel, List<StudentAlert>)
+    + getStudentDetail(id) : StudentDetailModel
+    + getRiskFactors(id) : List<RiskFactor>
+    + getRecommendedCourses(id) : List<CourseSuggestion>
+    + submitRoadmap(id, courseIds) : RoadmapSubmission
+    + approveSubmission(submissionId) : void
+    + rejectSubmission(submissionId, note) : void
+    + getStudentsByClass(classId) : List<StudentModel>
+    + sendBulkNotification(...) : SendBulkResult
+    + createAppointment(...) : AppointmentModel
+    + getRoadmapAggregate(advisorId) : RoadmapAggregate
+    + submitRoadmapAggregate(agg) : AggregateSendResult
+  }
+}
+
+package "Presentation / State" {
+  class AuthProvider {
+    - role : UserRole
+    - userId : String
+    - error : String
+    + login(username, password) : bool
+    + logout() : void
+  }
+  class StudentProvider {
+    - student : StudentModel
+    - currentCourses : List<SimCourse>
+    - roadmap : List<CourseSuggestion>
+    - selectedCourseIds : Set<String>
+    - projectedCpa : double
+    + load(id) : void
+    + setGrade(index, value) : void
+    + toggleCourse(courseId) : void
+    + submitRoadmap() : void
+  }
+  class AdvisorProvider {
+    - students : List<StudentModel>
+    - selectedDetail : StudentDetailModel
+    - riskFactors : List<RiskFactor>
+    - aggregate : RoadmapAggregate
+    + load(id) : void
+    + selectStudent(id) : void
+    + approveSubmission(submissionId) : void
+    + rejectSubmission(submissionId, note) : void
+    + sendBulkNotification(...) : SendBulkResult
+    + loadAggregate() : void
+    + sendAggregate() : AggregateSendResult
+  }
+}
+
+StudentProvider --> MockDataService
+AdvisorProvider --> MockDataService
+AuthProvider --> MockDataService
+MockDataService ..> RiskEngine : dùng
+MockDataService ..> RoadmapEngine : dùng
+StudentProvider ..> WhatIfEngine : dùng
+StudentProvider ..> RiskEngine : re-eval what-if
+MockDataService "1" o-- "0..*" StudentModel
+MockDataService "1" o-- "0..*" RoadmapSubmission
+AdvisorProvider "1" o-- "0..*" StudentModel
+@enduml

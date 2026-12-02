@@ -1,0 +1,45 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+
+|Sinh viên|
+start
+:Đăng nhập;
+:Mở S3 — xem lộ trình gợi ý;
+:Lựa chọn môn cần học (tích/bỏ tích);
+:Gửi lộ trình cho CVHT;
+
+|Hệ thống DSS|
+:Tiếp nhận lộ trình, đặt trạng thái "Chờ duyệt";
+fork
+  :Phân loại nguy cơ (RiskEngine: CPA, TC nợ, cảnh báo liên tiếp);
+fork again
+  :Tính gợi ý lộ trình (RoadmapEngine: P1/P2/P3 + khống chế TC);
+fork again
+  :Tính CPA dự kiến (What-if: thay thế điểm F);
+end fork
+:Gắn kết quả DSS vào hồ sơ lộ trình;
+
+|Cố vấn học tập|
+:Xem chi tiết SV + bảng so sánh "Đề xuất SV" vs "Khuyến nghị DSS";
+if (Đồng ý lộ trình?) then (Có)
+  :Phê duyệt lộ trình;
+  |Hệ thống DSS|
+  :Cập nhật status = approved;
+  :Mở khóa đăng ký môn;
+  :Ghi thông báo "Lộ trình đã được phê duyệt";
+  |Sinh viên|
+  :Nhận thông báo + đăng ký môn học;
+else (Không)
+  :Từ chối + nhập ghi chú;
+  |Hệ thống DSS|
+  :Cập nhật status = rejected + reject_note;
+  :Ghi thông báo "Lộ trình cần điều chỉnh";
+  |Sinh viên|
+  :Xem ghi chú của CVHT;
+  :Chỉnh sửa và gửi lại lộ trình;
+  |Cố vấn học tập|
+  :Xét duyệt lại lộ trình;
+endif
+stop
+@enduml

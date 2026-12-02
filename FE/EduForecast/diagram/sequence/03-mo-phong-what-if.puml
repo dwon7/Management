@@ -1,0 +1,33 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+
+actor "Sinh viên" as SV
+boundary "S2 What-if" as S2
+control "StudentProvider" as SP
+control "WhatIfEngine" as WI
+control "RiskEngine" as RE
+
+SV -> S2 : kéo slider điểm giả định
+S2 -> SP : setGrade(index, value)
+activate SP
+loop Mỗi lần đổi slider (real-time)
+  SP -> WI : simulate(cpa, TC tích lũy, courses, assumedGrades)
+  activate WI
+  WI -> WI : môn học lại: bỏ điểm F cũ + cộng điểm mới (không thêm TC)
+  WI -> WI : môn mới: cộng điểm + cộng TC vào mẫu số
+  WI --> SP : projectedCpa
+  deactivate WI
+  SP -> RE : fromProjectedCpa(projectedCpa)
+  activate RE
+  RE --> SP : projectedRisk
+  deactivate RE
+  SP --> S2 : notifyListeners()
+end
+deactivate SP
+S2 --> SV : gauge dự kiến + so sánh Trước → Sau
+opt Bấm "Chạy mô phỏng"
+  SV -> S2 : chốt kết quả
+  S2 --> SV : nhãn "kết quả dựa trên CPA giả định dự kiến"
+end
+@enduml

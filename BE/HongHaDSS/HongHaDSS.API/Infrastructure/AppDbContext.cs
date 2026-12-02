@@ -40,6 +40,12 @@ public class AppDbContext : DbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
+    // ---- App mobile EduForecast (SV <-> CVHT) ----
+    public DbSet<RoadmapSubmission> RoadmapSubmissions => Set<RoadmapSubmission>();
+    public DbSet<RoadmapSubmissionCourse> RoadmapSubmissionCourses => Set<RoadmapSubmissionCourse>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<NotificationTemplate> NotificationTemplates => Set<NotificationTemplate>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         // ---------- Identity ----------
@@ -215,6 +221,31 @@ public class AppDbContext : DbContext
         {
             e.HasKey(x => x.Id);
             e.HasIndex(x => x.Timestamp);
+        });
+
+        // ---- App mobile EduForecast ----
+        b.Entity<RoadmapSubmission>(e =>
+        {
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.HasOne(x => x.Student).WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<RoadmapSubmissionCourse>(e =>
+        {
+            e.HasKey(x => new { x.RoadmapSubmissionId, x.CourseId });
+            e.HasOne(x => x.RoadmapSubmission).WithMany(x => x.Courses).HasForeignKey(x => x.RoadmapSubmissionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Course).WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<Appointment>(e =>
+        {
+            e.HasOne(x => x.Student).WithMany().HasForeignKey(x => x.StudentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Advisor).WithMany().HasForeignKey(x => x.AdvisorUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<NotificationTemplate>(e =>
+        {
+            e.HasIndex(x => x.Code).IsUnique();
         });
     }
 }

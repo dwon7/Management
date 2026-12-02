@@ -1,0 +1,41 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+
+actor "Cố vấn học tập" as CV
+boundary "A5 ReportAggregate" as A5
+control "AdvisorProvider" as AP
+control "MockDataService" as SVC
+entity "Submission / Report" as DB
+actor "Nhà trường (Admin web)" as AD
+
+CV -> A5 : mở tab Báo cáo
+A5 -> AP : loadAggregate()
+activate AP
+AP -> SVC : GET /advisor/{id}/roadmap-aggregate
+activate SVC
+SVC -> DB : đọc lộ trình SV đã duyệt / chờ duyệt
+loop Mỗi sinh viên trong lớp phụ trách
+  SVC -> SVC : cộng dồn nhu cầu môn (P1/P2/P3, rủi ro, lớp)
+end
+SVC --> AP : RoadmapAggregate
+deactivate SVC
+AP --> A5 : render header + donut + bảng nhu cầu môn
+deactivate AP
+
+CV -> A5 : "Gửi Nhà trường"
+A5 -> A5 : dialog xác nhận
+CV -> A5 : xác nhận gửi
+A5 -> AP : sendAggregate()
+activate AP
+AP -> SVC : POST /advisor/{id}/roadmap-aggregate/submit
+activate SVC
+SVC -> DB : lưu roadmap_report + report_course_demand
+SVC --> AP : (report_id, sent_at)
+deactivate SVC
+AP -> AP : lưu aggregateSentAt
+AP --> A5 : AggregateSendResult
+deactivate AP
+A5 --> CV : dialog log + banner "Đã gửi lúc ..."
+SVC ->> AD : báo cáo khả dụng cho Nhà trường (web)
+@enduml

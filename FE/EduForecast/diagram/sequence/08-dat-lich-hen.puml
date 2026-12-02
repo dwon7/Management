@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam monochrome false
+
+actor "Sinh viên" as SV
+boundary "S4 Appointment" as S4
+control "StudentProvider" as SP
+control "MockDataService" as SVC
+entity "Appointment" as APT
+entity "Notification" as NTF
+actor "Cố vấn học tập" as CV
+
+SV -> S4 : chọn ngày + khung giờ + ghi chú
+SV -> S4 : bấm đặt lịch
+S4 -> SP : createAppointment(date, slot, note)
+activate SP
+SP -> SVC : POST /appointments
+activate SVC
+SVC -> APT : save(status = confirmed)
+SVC -> NTF : notify SV "lịch hẹn đã xác nhận"
+SVC -> NTF : notify CVHT "lịch hẹn mới"
+SVC --> SP : AppointmentModel
+deactivate SVC
+SP -> SVC : refreshNotifications()
+SP --> S4 : notifyListeners()
+deactivate SP
+S4 --> SV : dialog xác nhận lịch hẹn
+NTF ->> CV : badge thông báo mới
+@enduml
