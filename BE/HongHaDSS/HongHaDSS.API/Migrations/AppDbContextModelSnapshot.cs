@@ -66,6 +66,45 @@ namespace HongHaDSS.API.Migrations
                     b.ToTable("AdvisingSessions");
                 });
 
+            modelBuilder.Entity("HongHaDSS.API.Domain.Entities.Appointment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AdvisorUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Slot")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdvisorUserId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("Appointments");
+                });
+
             modelBuilder.Entity("HongHaDSS.API.Domain.Entities.Attendance", b =>
                 {
                     b.Property<int>("Id")
@@ -568,6 +607,40 @@ namespace HongHaDSS.API.Migrations
                     b.ToTable("Notifications");
                 });
 
+            modelBuilder.Entity("HongHaDSS.API.Domain.Entities.NotificationTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("NotificationTemplates");
+                });
+
             modelBuilder.Entity("HongHaDSS.API.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<int>("Id")
@@ -759,6 +832,53 @@ namespace HongHaDSS.API.Migrations
                         .IsUnique();
 
                     b.ToTable("RiskLevelThresholds");
+                });
+
+            modelBuilder.Entity("HongHaDSS.API.Domain.Entities.RoadmapSubmission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("RejectNote")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("RoadmapSubmissions");
+                });
+
+            modelBuilder.Entity("HongHaDSS.API.Domain.Entities.RoadmapSubmissionCourse", b =>
+                {
+                    b.Property<int>("RoadmapSubmissionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.HasKey("RoadmapSubmissionId", "CourseId");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("RoadmapSubmissionCourses");
                 });
 
             modelBuilder.Entity("HongHaDSS.API.Domain.Entities.Semester", b =>
@@ -1048,6 +1168,25 @@ namespace HongHaDSS.API.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("HongHaDSS.API.Domain.Entities.Appointment", b =>
+                {
+                    b.HasOne("HongHaDSS.API.Domain.Entities.User", "Advisor")
+                        .WithMany()
+                        .HasForeignKey("AdvisorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HongHaDSS.API.Domain.Entities.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Advisor");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("HongHaDSS.API.Domain.Entities.Attendance", b =>
                 {
                     b.HasOne("HongHaDSS.API.Domain.Entities.CourseOffering", "CourseOffering")
@@ -1269,6 +1408,36 @@ namespace HongHaDSS.API.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("HongHaDSS.API.Domain.Entities.RoadmapSubmission", b =>
+                {
+                    b.HasOne("HongHaDSS.API.Domain.Entities.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("HongHaDSS.API.Domain.Entities.RoadmapSubmissionCourse", b =>
+                {
+                    b.HasOne("HongHaDSS.API.Domain.Entities.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HongHaDSS.API.Domain.Entities.RoadmapSubmission", "RoadmapSubmission")
+                        .WithMany("Courses")
+                        .HasForeignKey("RoadmapSubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("RoadmapSubmission");
+                });
+
             modelBuilder.Entity("HongHaDSS.API.Domain.Entities.Student", b =>
                 {
                     b.HasOne("HongHaDSS.API.Domain.Entities.ClassRoom", "ClassRoom")
@@ -1388,6 +1557,11 @@ namespace HongHaDSS.API.Migrations
                     b.Navigation("CurriculumItems");
 
                     b.Navigation("Students");
+                });
+
+            modelBuilder.Entity("HongHaDSS.API.Domain.Entities.RoadmapSubmission", b =>
+                {
+                    b.Navigation("Courses");
                 });
 
             modelBuilder.Entity("HongHaDSS.API.Domain.Entities.Semester", b =>

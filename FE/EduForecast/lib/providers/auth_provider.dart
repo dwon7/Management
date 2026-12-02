@@ -1,16 +1,17 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/risk_level.dart';
+import '../services/data_service.dart';
 import '../services/mock_data_service.dart';
 
 class AuthProvider extends ChangeNotifier {
-  final MockDataService _service;
+  final DataService _service;
   UserRole? role;
   String? userId;
   String? error;
   bool loading = false;
 
-  AuthProvider({MockDataService? service})
+  AuthProvider({DataService? service})
       : _service = service ?? MockDataService();
 
   bool get isStudent => role == UserRole.student;

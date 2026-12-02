@@ -6,13 +6,15 @@ import '../models/course_model.dart';
 import '../models/risk_level.dart';
 import '../models/service_models.dart';
 import '../models/student_model.dart';
+import 'data_service.dart';
 import 'mock_curriculum.dart';
 import 'mock_data_generator.dart';
 
 /// Toàn bộ mock data của demo — 1 file duy nhất.
 /// Mỗi method tương ứng 1 endpoint tương lai, đánh dấu // TODO(API).
 /// Chi tiết hợp đồng: docs/api-contracts.md.
-class MockDataService {
+/// Dùng khi demo offline không có backend — xem [ApiDataService] cho bản gọi API thật.
+class MockDataService implements DataService {
   final _students = MockDataGenerator.generate();
   final _submissions = <RoadmapSubmission>[];
   final _appointments = <AppointmentModel>[];
@@ -29,6 +31,7 @@ class MockDataService {
 
   // TODO(API): POST /auth/login — input {username, password}
   // → output {role: 'STUDENT'|'ADVISOR', userId}
+  @override
   Future<(UserRole, String)> login(String username, String password) async {
     final account = demoAccounts[username];
     if (account == null || account['password'] != password) {
@@ -40,6 +43,7 @@ class MockDataService {
 
   // TODO(API): GET /students/{id}/summary — trả StudentModel (risk_level,
   // is_registration_locked server-side) + alerts[] (lý do cảnh báo)
+  @override
   Future<(StudentModel, List<StudentAlert>)> getStudentSummary(
       String studentId) async {
     final student = _student(studentId);
@@ -48,12 +52,14 @@ class MockDataService {
   }
 
   // TODO(API): GET /students/{id}/current-courses — môn kỳ hiện tại cho What-if
+  @override
   Future<List<SimCourse>> getCurrentCourses(String studentId) async {
     return _delay(
         studentId == 'SV621001' ? studentACurrentCourses : <SimCourse>[]);
   }
 
   // TODO(API): GET /students/{id}/roadmap — server chạy RoadmapEngine
+  @override
   Future<List<CourseSuggestion>> getRecommendedCourses(String studentId) async {
     if (studentId != 'SV621001') return _delay(<CourseSuggestion>[]);
     final detail = _detailOf(studentId);
@@ -65,6 +71,7 @@ class MockDataService {
   }
 
   // TODO(API): GET /students/{id}/prerequisite-tree — cây môn + trạng thái node
+  @override
   Future<List<PrerequisiteNode>> getPrerequisiteTree(String studentId) async {
     final detail = _detailOf(studentId);
     return _delay(RoadmapEngine.prerequisiteTree(
@@ -74,12 +81,14 @@ class MockDataService {
   }
 
   // TODO(API): GET /students/{id}/transcript — bảng điểm + cpa_history[]
+  @override
   Future<StudentDetailModel> getTranscriptHistory(String studentId) async {
     return _delay(_detailOf(studentId));
   }
 
   // TODO(API): POST /roadmap/{studentId}/submit — input {course_ids[]}
   // (danh sách môn SV đã tick) → output {submission_id, status: 'submitted'}
+  @override
   Future<RoadmapSubmission> submitRoadmap(
       String studentId, List<String> courseIds) async {
     final student = _student(studentId);
@@ -96,6 +105,7 @@ class MockDataService {
   }
 
   // TODO(API): GET /students/{id}/roadmap/submission — submission + reject_note
+  @override
   Future<RoadmapSubmission?> getMySubmission(String studentId) async {
     return _delay(_submissions
         .where((s) => s.studentId == studentId)
@@ -104,6 +114,7 @@ class MockDataService {
   }
 
   // TODO(API): GET /advisor/{id}/submissions?status=submitted — hàng chờ duyệt
+  @override
   Future<List<RoadmapSubmission>> getPendingSubmissions(String advisorId) async {
     return _delay(_submissions
         .where((s) => s.status == SubmissionStatus.submitted)
@@ -112,6 +123,7 @@ class MockDataService {
 
   // TODO(API): POST /roadmap/submissions/{id}/approve — server mở
   // is_registration_locked, advisedStatus → APPROVED, push notification cho SV
+  @override
   Future<void> approveSubmission(String submissionId) async {
     final index = _submissions.indexWhere((s) => s.submissionId == submissionId);
     if (index == -1) throw Exception('Không tìm thấy yêu cầu');
@@ -123,6 +135,7 @@ class MockDataService {
   }
 
   // TODO(API): POST /roadmap/submissions/{id}/reject — input {note}
+  @override
   Future<void> rejectSubmission(String submissionId, String note) async {
     final index = _submissions.indexWhere((s) => s.submissionId == submissionId);
     if (index == -1) throw Exception('Không tìm thấy yêu cầu');
@@ -136,6 +149,7 @@ class MockDataService {
 
   // TODO(API): GET /classes/{id}/students — classId 'ALL' = tất cả.
   // Trả list đã tính risk_level + advisedStatus
+  @override
   Future<List<StudentModel>> getStudentsByClass(String classId) async {
     final list = _students.map((s) {
       final status = _advisedStatus[s.studentId] ?? AdvisedStatus.none;
@@ -146,6 +160,7 @@ class MockDataService {
   }
 
   // TODO(API): GET /students/{id}/detail — hồ sơ + cpa_history[5] + submission
+  @override
   Future<StudentDetailModel> getStudentDetail(String studentId) async {
     final detail = _detailOf(studentId);
     final submission = _submissions
@@ -164,6 +179,7 @@ class MockDataService {
   // TODO(API): GET /students/{id}/risk-factors — 5 trục Radar (0-100,
   // cao = rủi ro cao), isTrigger = trục là nguyên nhân xếp mức.
   // LMS display-only — không tham gia phân loại (decisions.md D11).
+  @override
   Future<List<RiskFactor>> getRiskFactors(String studentId) async {
     final detail = _detailOf(studentId);
     final student = detail.student;
@@ -208,6 +224,7 @@ class MockDataService {
 
   // TODO(API): POST /appointments — input {student_id, advisor_id, date,
   // slot, note} → status 'confirmed' ngay (không bước duyệt — D10)
+  @override
   Future<AppointmentModel> createAppointment({
     required String studentId,
     required DateTime date,
@@ -234,6 +251,7 @@ class MockDataService {
   }
 
   // TODO(API): GET /advisor/{id}/appointments?status=confirmed
+  @override
   Future<List<AppointmentModel>> getPendingAppointments(String advisorId) async {
     return _delay(
         _appointments.where((a) => a.advisorId == advisorId).toList());
@@ -242,6 +260,7 @@ class MockDataService {
   // TODO(API): GET /advisor/{id}/roadmap-aggregate — server tổng hợp báo cáo
   // nhu cầu môn học từ lộ trình SV (đã duyệt + chờ duyệt) để CVHT xem trước
   // khi gửi Nhà trường (endpoint 20). Trả RoadmapAggregate.
+  @override
   Future<RoadmapAggregate> getRoadmapAggregate(String advisorId) async {
     final classIds = advisor.classNames;
     final scope = _students.where((s) => classIds.contains(s.className)).toList();
@@ -308,6 +327,7 @@ class MockDataService {
   // TODO(API): POST /advisor/{id}/roadmap-aggregate/submit — backend ghi nhận
   // báo cáo, admin web đọc được (endpoint 21). Input RoadmapAggregate →
   // output {report_id, sent_at, received}.
+  @override
   Future<AggregateSendResult> submitRoadmapAggregate(
       RoadmapAggregate aggregate) async {
     final sentAt = DateTime.now();
@@ -322,6 +342,7 @@ class MockDataService {
 
   // TODO(API): POST /notifications/send — input {audience: 'RED'|'NO_ROADMAP',
   // channels[], template_id, content} → server ghi inbox từng SV (endpoint 18)
+  @override
   Future<SendBulkResult> sendBulkNotification({
     required String audience,
     required List<String> channels,
@@ -349,12 +370,14 @@ class MockDataService {
   }
 
   // TODO(API): GET /users/{id}/notifications
+  @override
   Future<List<NotificationItem>> getNotifications(String userId) async {
     return _delay(
         _notifications.where((n) => n.userId == userId).toList().reversed.toList());
   }
 
   // TODO(API): PUT /notifications/{id}/read
+  @override
   Future<void> markNotificationRead(String notificationId) async {
     final index = _notifications.indexWhere((n) => n.id == notificationId);
     if (index != -1) _notifications[index].isRead = true;

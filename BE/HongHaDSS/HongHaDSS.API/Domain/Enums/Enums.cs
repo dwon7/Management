@@ -113,3 +113,19 @@ public enum NotificationType
     Tuition = 3,
     General = 4
 }
+
+/// <summary>Mức độ nguy cơ học tập theo thang Đỏ/Vàng/Xanh dùng cho app mobile EduForecast
+/// (docs/business-rules.md của FE) — khác thang Low/Medium/High/Critical của Risk Engine web.</summary>
+public enum MobileRiskLevel
+{
+    Red = 0,
+    Yellow = 1,
+    Green = 2
+}
+
+public enum RoadmapSubmissionStatus
+{
+    Submitted = 0,
+    Approved = 1,
+    Rejected = 2
+}

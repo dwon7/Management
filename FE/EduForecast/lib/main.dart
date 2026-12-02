@@ -4,10 +4,17 @@ import 'package:provider/provider.dart';
 import 'providers/advisor_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/student_provider.dart';
+import 'services/api_data_service.dart';
+import 'services/data_service.dart';
 import 'services/mock_data_service.dart';
 import 'views/auth/login_screen.dart';
 import 'views/advisor/advisor_shell.dart';
 import 'views/student/student_shell.dart';
+
+/// true  = gọi backend thật (BE/HongHaDSS/HongHaDSS.API, module mobile EduForecast).
+/// false = demo offline bằng dữ liệu giả lập (MockDataService), không cần chạy backend.
+/// Đổi về false nếu backend chưa chạy (xem lib/config/api_config.dart để chỉnh host/port).
+const bool kUseRealApi = true;
 
 void main() {
   runApp(const EduForecastApp());
@@ -21,24 +28,24 @@ class EduForecastApp extends StatefulWidget {
 }
 
 class _EduForecastAppState extends State<EduForecastApp> {
-  // 1 instance MockDataService dùng chung cho cả 2 role —
+  // 1 instance DataService dùng chung cho cả 2 role —
   // đảm bảo luồng 2 chiều (submit/duyệt/thông báo) thấy cùng state.
   // Tạo 1 lần ở State, KHÔNG trong build() — nếu không mọi rebuild sẽ reset demo.
-  final MockDataService _service = MockDataService();
+  final DataService _service = kUseRealApi ? ApiDataService() : MockDataService();
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<MockDataService>.value(value: _service),
+        Provider<DataService>.value(value: _service),
         ChangeNotifierProvider(
-          create: (c) => AuthProvider(service: c.read<MockDataService>()),
+          create: (c) => AuthProvider(service: c.read<DataService>()),
         ),
         ChangeNotifierProvider(
-          create: (c) => StudentProvider(service: c.read<MockDataService>()),
+          create: (c) => StudentProvider(service: c.read<DataService>()),
         ),
         ChangeNotifierProvider(
-          create: (c) => AdvisorProvider(service: c.read<MockDataService>()),
+          create: (c) => AdvisorProvider(service: c.read<DataService>()),
         ),
       ],
       child: MaterialApp(

@@ -6,12 +6,13 @@ import '../models/course_model.dart';
 import '../models/risk_level.dart';
 import '../models/service_models.dart';
 import '../models/student_model.dart';
+import '../services/data_service.dart';
 import '../services/mock_data_service.dart';
 
 /// State phía Sinh viên: S1 summary, S2 What-if, S3 roadmap + tick,
 /// submission, notifications.
 class StudentProvider extends ChangeNotifier {
-  final MockDataService _service;
+  final DataService _service;
   String studentId = '';
 
   StudentModel? student;
@@ -30,10 +31,10 @@ class StudentProvider extends ChangeNotifier {
   bool loading = false;
   String? error;
 
-  StudentProvider({MockDataService? service})
+  StudentProvider({DataService? service})
       : _service = service ?? MockDataService();
 
-  StudentProvider.forStudent(this.studentId, {MockDataService? service})
+  StudentProvider.forStudent(this.studentId, {DataService? service})
       : _service = service ?? MockDataService();
 
   int get unreadCount => notifications.where((n) => !n.isRead).length;

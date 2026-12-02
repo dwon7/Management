@@ -4,6 +4,7 @@ import '../models/course_model.dart';
 import '../models/risk_level.dart';
 import '../models/service_models.dart';
 import '../models/student_model.dart';
+import '../services/data_service.dart';
 import '../services/mock_data_service.dart';
 
 enum RiskFilter { all, red, yellow, debt }
@@ -11,7 +12,7 @@ enum RiskFilter { all, red, yellow, debt }
 /// State phía CVHT: A1 danh sách lớp, A2 filter/search, A3 chi tiết + duyệt,
 /// A4 gửi thông báo, lịch hẹn, notifications.
 class AdvisorProvider extends ChangeNotifier {
-  final MockDataService _service;
+  final DataService _service;
   String advisorId = '';
 
   String classId = 'ALL';
@@ -36,10 +37,10 @@ class AdvisorProvider extends ChangeNotifier {
   bool loading = false;
   String? error;
 
-  AdvisorProvider({MockDataService? service})
+  AdvisorProvider({DataService? service})
       : _service = service ?? MockDataService();
 
-  AdvisorProvider.forAdvisor(this.advisorId, {MockDataService? service})
+  AdvisorProvider.forAdvisor(this.advisorId, {DataService? service})
       : _service = service ?? MockDataService();
 
   int get unreadCount => notifications.where((n) => !n.isRead).length;
